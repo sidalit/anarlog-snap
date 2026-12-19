@@ -1,0 +1,116 @@
+name: anarlog
+base: core26
+version: '2.0.20'
+title: Anarlog
+icon: snap/gui/anarlog.png
+summary: Local-first AI notepad for meetings
+description: |
+  Anarlog takes notes in your meetings without a bot joining the call. It
+  records your microphone and the call audio on your device, transcribes
+  locally or with a provider you choose, and keeps notes and transcripts in a
+  local SQLite database. Summaries and chat use your own API key or a local
+  model server such as Ollama or LM Studio.
+
+  To record meetings and save API keys in your desktop keyring, connect:
+
+     sudo snap connect anarlog:audio-record
+     sudo snap connect anarlog:password-manager-service
+license: MIT
+grade: stable
+confinement: strict
+website: https://anarlog.so
+source-code:
+  - https://github.com/fastrepl/anarlog
+  - https://github.com/sidalit/anarlog-snap
+issues:
+  - https://discord.com/invite/Vk882WS3gF
+  - https://github.com/sidalit/anarlog-snap/issues
+contact: https://github.com/sidalit/anarlog-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  anarlog:
+    command: bin/anarlog-launch
+    extensions: [gnome]
+    plugs:
+      - audio-playback
+      - audio-record
+      - home
+      - network
+      - network-bind
+      - network-status
+      - opengl
+      - password-manager-service
+      - removable-media
+
+parts:
+  anarlog:
+    plugin: rust
+    source: https://github.com/fastrepl/anarlog.git
+    source-tag: desktop_v$SNAPCRAFT_PROJECT_VERSION
+    source-depth: 1
+    source-subdir: apps/desktop-gpui
+    rust-channel: stable
+    build-environment:
+      - ANARLOG_CHANNEL: stable
+      - CARGO_TARGET_DIR: $CRAFT_PART_BUILD/target
+      - CARGO_BUILD_JOBS: $CRAFT_PARALLEL_BUILD_COUNT
+      - CMAKE_BUILD_PARALLEL_LEVEL: $CRAFT_PARALLEL_BUILD_COUNT
+    build-packages:
+      - build-essential
+      - cmake
+      - git
+      - jq
+      - pkg-config
+      - libclang-dev
+      - libssl-dev
+      - libasound2-dev
+      - libpulse-dev
+      - libpipewire-0.3-dev
+      - libfontconfig1-dev
+      - libfreetype-dev
+      - libxkbcommon-dev
+      - libxkbcommon-x11-dev
+      - libwayland-dev
+      - libx11-dev
+      - libxcb1-dev
+      - libgtk-3-dev
+      - libayatana-appindicator3-dev
+    stage-packages:
+      - libayatana-appindicator3-1
+      - libxkbcommon-x11-0
+    override-build: |
+      cd "$CRAFT_PART_BUILD_WORK"
+      rustup toolchain install
+      APP_VERSION="$(jq -r .version "$CRAFT_PART_BUILD/release-version.json")" \
+        cargo build --locked --release
+      install -Dm755 "$CARGO_TARGET_DIR/release/desktop-gpui" \
+        "$CRAFT_PART_INSTALL/usr/bin/anarlog"
+
+      resources="$CRAFT_PART_INSTALL/usr/lib/Anarlog"
+      jq -r '.bundle.resources | to_entries[] | "\(.key) \(.value)"' \
+        packaging/config/desktop.conf.json |
+        while read -r src dest; do
+          mkdir -p "$(dirname "$resources/$dest")"
+          cp -a "packaging/$src" "$resources/$dest"
+        done
+
+      install -Dm755 "$CRAFT_PROJECT_DIR/snap/local/anarlog-launch" \
+        "$CRAFT_PART_INSTALL/bin/anarlog-launch"
+      install -Dm644 "$CRAFT_PROJECT_DIR/snap/local/asound.conf" \
+        "$CRAFT_PART_INSTALL/etc/alsa/alsa.conf"
+      install -Dm644 "$CRAFT_PROJECT_DIR/snap/gui/anarlog.png" \
+        "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/256x256/apps/anarlog.png"
+      install -Dm644 "$CRAFT_PART_BUILD/LICENSE" \
+        "$CRAFT_PART_INSTALL/usr/share/doc/anarlog/LICENSE"
+
+  alsa-pulse:
+    plugin: nil
+    stage-packages:
+      - libasound2-plugins
+    stage:
+      - usr/lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/alsa-lib/*pulse.so
+      - usr/share/doc/libasound2-plugins/copyright

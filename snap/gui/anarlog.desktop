@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Anarlog
+Comment=AI notepad for meetings
+Exec=anarlog %u
+Icon=${SNAP}/meta/gui/anarlog.png
+Categories=Utility;Office;
+Terminal=false
+MimeType=x-scheme-handler/anarlog;x-scheme-handler/hyprnote;
+StartupWMClass=anarlog

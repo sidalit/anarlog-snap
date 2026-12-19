@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+export XDG_DATA_HOME="$SNAP_USER_COMMON/.local/share"
+export XDG_CACHE_HOME="$SNAP_USER_COMMON/.cache"
+export ALSA_CONFIG_PATH="$SNAP/etc/alsa/alsa.conf"
+
+for plugin in "$SNAP"/usr/lib/*/alsa-lib/libasound_module_pcm_pulse.so; do
+    if [ -f "$plugin" ]; then
+        export ALSA_PLUGIN_DIR="${plugin%/*}"
+        break
+    fi
+done
+
+mkdir -p "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+exec "$SNAP/usr/bin/anarlog" "$@"
