@@ -8,13 +8,29 @@ description: |
   Anarlog takes notes in your meetings without a bot joining the call. It
   records your microphone and the call audio on your device, transcribes
   locally or with a provider you choose, and keeps notes and transcripts in a
-  local SQLite database. Summaries and chat use your own API key or a local
-  model server such as Ollama or LM Studio.
+  local database.
 
-  To record meetings and save API keys in your desktop keyring, connect:
+  **Getting started**
+
+  Connect recording as shown below, then open Anarlog from your application
+  menu. Summaries and chat use your own API key or a local model server such
+  as Ollama or LM Studio.
+
+  **Access**
+
+  Anarlog can open files in your home directory. To record your microphone and
+  the call audio, run:
 
      sudo snap connect anarlog:audio-record
+
+  To save API keys in your desktop keyring, run:
+
      sudo snap connect anarlog:password-manager-service
+
+  To also open files on USB drives and other removable media (/media, /mnt),
+  run:
+
+     sudo snap connect anarlog:removable-media
 license: MIT
 grade: stable
 confinement: strict
