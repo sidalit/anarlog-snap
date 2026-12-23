@@ -1,6 +1,6 @@
 name: anarlog
 base: core26
-version: '2.0.20'
+version: '2.0.21'
 title: Anarlog
 icon: snap/gui/anarlog.png
 summary: Local-first AI notepad for meetings
@@ -52,7 +52,7 @@ parts:
     source: https://github.com/fastrepl/anarlog.git
     source-tag: desktop_v$SNAPCRAFT_PROJECT_VERSION
     source-depth: 1
-    source-subdir: apps/desktop-gpui
+    source-subdir: apps/desktop
     rust-channel: stable
     build-environment:
       - ANARLOG_CHANNEL: stable
