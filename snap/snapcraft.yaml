@@ -10,11 +10,15 @@ description: |
   locally or with a provider you choose, and keeps notes and transcripts in a
   local database.
 
+  **Requirements**
+
+  Summaries and chat need your own API key or a local model server such as
+  Ollama or LM Studio.
+
   **Getting started**
 
   Connect recording as shown below, then open Anarlog from your application
-  menu. Summaries and chat use your own API key or a local model server such
-  as Ollama or LM Studio.
+  menu.
 
   **Access**
 
@@ -26,11 +30,6 @@ description: |
   To save API keys in your desktop keyring, run:
 
      sudo snap connect anarlog:password-manager-service
-
-  To also open files on USB drives and other removable media (/media, /mnt),
-  run:
-
-     sudo snap connect anarlog:removable-media
 license: MIT
 grade: stable
 confinement: strict
